@@ -10,7 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@Database(entities = [UserEntity::class, CaseEntity::class, LeadEntity::class], version = 10, exportSchema = false)
+@Database(entities = [UserEntity::class, CaseEntity::class, LeadEntity::class], version = 11, exportSchema = false)
 abstract class LegalDatabase : RoomDatabase() {
 
     abstract fun userDao(): UserDao

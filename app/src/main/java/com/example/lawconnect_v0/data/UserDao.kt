@@ -17,11 +17,20 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
     suspend fun getUserByEmail(email: String): UserEntity?
 
-    @Query("SELECT * FROM users WHERE isVerified = 0 AND role != 'ADMIN'")
-    fun getUnverifiedUsers(): Flow<List<UserEntity>>
+    @Query("SELECT * FROM users WHERE isVerified = 0 AND isRejected = 0 AND role != 'ADMIN' AND role != 'CLIENT'")
+    fun getPendingApplications(): Flow<List<UserEntity>>
 
-    @Query("UPDATE users SET isVerified = 1 WHERE id = :userId")
+    @Query("SELECT * FROM users WHERE isVerified = 1 AND role != 'ADMIN' AND role != 'CLIENT'")
+    fun getApprovedApplications(): Flow<List<UserEntity>>
+
+    @Query("SELECT * FROM users WHERE isRejected = 1 AND role != 'ADMIN' AND role != 'CLIENT'")
+    fun getRejectedApplications(): Flow<List<UserEntity>>
+
+    @Query("UPDATE users SET isVerified = 1, isRejected = 0 WHERE id = :userId")
     suspend fun verifyUser(userId: Int)
+
+    @Query("UPDATE users SET isRejected = 1, isVerified = 0 WHERE id = :userId")
+    suspend fun rejectUser(userId: Int)
 
     @Query("SELECT * FROM users WHERE id = :userId")
     suspend fun getUserById(userId: Int): UserEntity?
@@ -34,4 +43,7 @@ interface UserDao {
 
     @Query("UPDATE users SET casesLost = casesLost + 1 WHERE id = :userId")
     suspend fun incrementLosses(userId: Int)
+
+    @Query("DELETE FROM users WHERE id = :userId")
+    suspend fun deleteUser(userId: Int)
 }

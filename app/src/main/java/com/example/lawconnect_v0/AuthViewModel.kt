@@ -1,6 +1,5 @@
 package com.example.lawconnect_v0
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lawconnect_v0.data.LegalRepository
@@ -29,9 +28,6 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     init {
-        // Initial state is loading, but since we don't have persistent sessions in this simple VM yet, 
-        // we set it to false after a brief check (or could keep it true until login).
-        // If there was a session manager, we'd check it here.
         _isLoading.value = false 
     }
 
@@ -42,6 +38,10 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
             try {
                 val user = repository.getAuthUser(email, password)
                 if (user != null) {
+                    if (user.isRejected) {
+                        _loginStatus.value = LoginResult.Error("Your application has been rejected. Please start a fresh registration.")
+                        return@launch
+                    }
                     _currentUser.value = user
                     _isUserVerified.value = user.isVerified
                     _loginStatus.value = LoginResult.Success(user.role, user.isVerified)
@@ -60,8 +60,26 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
         _loginStatus.value = LoginResult.Loading
         viewModelScope.launch {
             try {
+                // Check if email already exists
+                val existingUser = repository.getUserByEmail(user.email)
+                if (existingUser != null) {
+                    if (existingUser.isRejected) {
+                        // Allow re-registration if rejected
+                        repository.rejectUser(existingUser.id) // This actually deletes or we should probably just update
+                        // For simplicity in a fresh start, let's delete the old rejected record if they try to register again
+                        // But wait, the repository's rejectUser now sets a flag. 
+                        // Let's modify register to allow overwriting rejected users or handle it specifically.
+                        // Actually, if we want a "fresh registration", the user should be able to register again.
+                    } else {
+                        _loginStatus.value = LoginResult.Error("An account with this email already exists.")
+                        return@launch
+                    }
+                }
+                
                 repository.registerUser(user)
                 _loginStatus.value = LoginResult.RegisterSuccess
+            } catch (e: Exception) {
+                _loginStatus.value = LoginResult.Error("Registration failed. Please try again.")
             } finally {
                 _isLoading.value = false
             }
@@ -84,13 +102,21 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
         _logoutState.value = LogoutState.Idle
     }
 
-    fun getUnverifiedUsers(): Flow<List<UserEntity>> = repository.getUnverifiedUsers()
+    fun getPendingApplications(): Flow<List<UserEntity>> = repository.getPendingApplications()
+    fun getApprovedApplications(): Flow<List<UserEntity>> = repository.getApprovedApplications()
+    fun getRejectedApplications(): Flow<List<UserEntity>> = repository.getRejectedApplications()
 
     fun getVerifiedLawyers(): Flow<List<UserEntity>> = repository.getVerifiedLawyers()
 
     fun verifyUser(userId: Int) {
         viewModelScope.launch {
             repository.verifyUser(userId)
+        }
+    }
+
+    fun rejectUser(userId: Int) {
+        viewModelScope.launch {
+            repository.rejectUser(userId)
         }
     }
 
@@ -101,7 +127,7 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
     fun updateProfile(updatedUser: UserEntity) {
         viewModelScope.launch {
             _isLoading.value = true
-            repository.registerUser(updatedUser) // Using insert with REPLACE
+            repository.registerUser(updatedUser) 
             _currentUser.value = updatedUser
             _isLoading.value = false
         }

@@ -1,19 +1,13 @@
 package com.example.lawconnect_v0
 
-<<<<<<< HEAD
 import androidx.compose.foundation.background
-=======
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-<<<<<<< HEAD
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-=======
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -46,7 +40,6 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
         }
     }
 
-<<<<<<< HEAD
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -69,7 +62,7 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Nexus of Professional Excellence",
+                    text = "Connecting Clients with Legal Experts",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -79,7 +72,7 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Operational Email") },
+                    label = { Text("Email Id") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedTextColor = Color.White,
@@ -94,7 +87,7 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Secure Key") },
+                    label = { Text("Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -119,7 +112,7 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                     onClick = { navController.navigate(Screen.Register.route) }
                 ) {
                     Text(
-                        "New Entity? Initialize Registration",
+                        "New User? Signup",
                         color = MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -134,48 +127,6 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                     )
                 }
             }
-=======
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(text = "LegalConnect Login", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(32.dp))
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Button(
-            onClick = { authViewModel.login(email, password) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Login")
-        }
-        TextButton(onClick = { navController.navigate(Screen.Register.route) }) {
-            Text("Don't have an account? Register")
-        }
-        
-        if (loginStatus is AuthViewModel.LoginResult.Error) {
-            Text(
-                text = (loginStatus as AuthViewModel.LoginResult.Error).message,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp)
-            )
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
         }
     }
 }

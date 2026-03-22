@@ -4,31 +4,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-<<<<<<< HEAD
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-=======
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-<<<<<<< HEAD
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-=======
-import androidx.compose.ui.graphics.Color
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -81,7 +71,6 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun LoadingScreen() {
-<<<<<<< HEAD
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -89,17 +78,12 @@ fun LoadingScreen() {
         contentAlignment = Alignment.Center
     ) {
         CircularProgressIndicator(color = Color(0xFF2EC4B6))
-=======
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
     }
 }
 
 @Composable
 fun LawconnectTheme(content: @Composable () -> Unit) {
     val darkColorScheme = darkColorScheme(
-<<<<<<< HEAD
         primary = Color(0xFF3B82F6),       // Electric Blue
         onPrimary = Color.White,
         secondary = Color(0xFF2EC4B6),     // Teal
@@ -151,31 +135,16 @@ fun LawconnectTheme(content: @Composable () -> Unit) {
         small = RoundedCornerShape(12.dp),
         medium = RoundedCornerShape(16.dp),
         large = RoundedCornerShape(24.dp)
-=======
-        primary = Color(0xFF1A237E),
-        secondary = Color(0xFF455A64),
-        background = Color(0xFF121212),
-        surface = Color(0xFF1E1E1E),
-        onPrimary = Color.White,
-        onSecondary = Color.White,
-        onBackground = Color.White,
-        onSurface = Color.White
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
     )
 
     MaterialTheme(
         colorScheme = darkColorScheme,
-<<<<<<< HEAD
         typography = typography,
         shapes = shapes,
-=======
-        typography = Typography(),
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
         content = content
     )
 }
 
-<<<<<<< HEAD
 object AppGradients {
     val Primary = Brush.horizontalGradient(listOf(Color(0xFF3B82F6), Color(0xFF2EC4B6)))
     val Secondary = Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFF3B82F6)))
@@ -185,12 +154,6 @@ object AppGradients {
 @Composable
 fun MainNavigation(authViewModel: AuthViewModel, caseViewModel: CaseViewModel) {
     val navController = rememberNavController()
-=======
-@Composable
-fun MainNavigation(authViewModel: AuthViewModel, caseViewModel: CaseViewModel) {
-    val navController = rememberNavController()
-    val currentUser by authViewModel.currentUser.collectAsState()
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
     val logoutState by authViewModel.logoutState.collectAsState()
 
     LaunchedEffect(logoutState) {
@@ -202,14 +165,10 @@ fun MainNavigation(authViewModel: AuthViewModel, caseViewModel: CaseViewModel) {
         }
     }
     
-<<<<<<< HEAD
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-=======
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
->>>>>>> 239e73f3670bc5e79f96b8aa5d6c506603602840
         NavHost(
             navController = navController,
             startDestination = Screen.Login.route,

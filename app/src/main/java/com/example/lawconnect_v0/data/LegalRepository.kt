@@ -30,13 +30,19 @@ class LegalRepository(
         return userDao.getUserById(userId)
     }
 
-    fun getUnverifiedUsers(): Flow<List<UserEntity>> = userDao.getUnverifiedUsers()
+    fun getPendingApplications(): Flow<List<UserEntity>> = userDao.getPendingApplications()
+    fun getApprovedApplications(): Flow<List<UserEntity>> = userDao.getApprovedApplications()
+    fun getRejectedApplications(): Flow<List<UserEntity>> = userDao.getRejectedApplications()
 
     fun getVerifiedLawyers(): Flow<List<UserEntity>> = userDao.getVerifiedLawyers()
 
     suspend fun verifyUser(userId: Int) {
         Log.d("ADMIN_DEBUG", "User $userId verified")
         userDao.verifyUser(userId)
+    }
+
+    suspend fun rejectUser(userId: Int) {
+        userDao.rejectUser(userId)
     }
 
     suspend fun incrementWins(userId: Int) = userDao.incrementWins(userId)

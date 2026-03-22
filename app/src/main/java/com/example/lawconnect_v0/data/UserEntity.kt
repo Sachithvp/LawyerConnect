@@ -11,6 +11,7 @@ data class UserEntity(
     val phone: String,
     val role: String, // CLIENT, LAWYER, STUDENT, ADMIN
     val isVerified: Boolean = false,
+    val isRejected: Boolean = false,
     
     // Lawyer specific
     val barId: String? = null,

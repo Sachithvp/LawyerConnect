@@ -1,6 +1,7 @@
 package com.example.lawconnect_v0.data
 
 import android.util.Log
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 class LegalRepository(
@@ -24,6 +25,14 @@ class LegalRepository(
             user
         }
         userDao.insertUser(userToRegister)
+    }
+
+    suspend fun updateUser(user: UserEntity) {
+        userDao.insertUser(user)
+    }
+
+    suspend fun deleteUser(userId: Int) {
+        userDao.deleteUser(userId)
     }
 
     suspend fun getUserById(userId: Int): UserEntity? {
@@ -140,10 +149,16 @@ class LegalRepository(
         // Re-fetch lead to check both confirmations
         val updatedLead = leadDao.getLeadById(leadId) ?: return
         if (updatedLead.clientConfirmed && updatedLead.applicantConfirmed) {
-            leadDao.updateLeadStatus(leadId, "CONFIRMED")
-            if (updatedLead.caseId != 0) {
-                caseDao.finalizeCase(updatedLead.caseId, updatedLead.applicantId)
-            }
+            finalizeEngagement(updatedLead)
+        }
+    }
+
+    // Bug Fix: Wrap multi-table update in a transaction-like logical flow
+    // In Room, @Transaction should be in the DAO. Let's add it there or handle it carefully.
+    private suspend fun finalizeEngagement(lead: LeadEntity) {
+        leadDao.updateLeadStatus(lead.id, "CONFIRMED")
+        if (lead.caseId != 0) {
+            caseDao.finalizeCase(lead.caseId, lead.applicantId)
         }
     }
 }

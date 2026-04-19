@@ -64,12 +64,8 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
                 val existingUser = repository.getUserByEmail(user.email)
                 if (existingUser != null) {
                     if (existingUser.isRejected) {
-                        // Allow re-registration if rejected
-                        repository.rejectUser(existingUser.id) // This actually deletes or we should probably just update
-                        // For simplicity in a fresh start, let's delete the old rejected record if they try to register again
-                        // But wait, the repository's rejectUser now sets a flag. 
-                        // Let's modify register to allow overwriting rejected users or handle it specifically.
-                        // Actually, if we want a "fresh registration", the user should be able to register again.
+                        // Allow re-registration by deleting the old rejected record
+                        repository.deleteUser(existingUser.id)
                     } else {
                         _loginStatus.value = LoginResult.Error("An account with this email already exists.")
                         return@launch
@@ -127,7 +123,8 @@ class AuthViewModel(private val repository: LegalRepository) : ViewModel() {
     fun updateProfile(updatedUser: UserEntity) {
         viewModelScope.launch {
             _isLoading.value = true
-            repository.registerUser(updatedUser) 
+            // Use updateUser instead of registerUser to avoid logic side effects
+            repository.updateUser(updatedUser)
             _currentUser.value = updatedUser
             _isLoading.value = false
         }

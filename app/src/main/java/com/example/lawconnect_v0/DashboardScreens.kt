@@ -202,9 +202,10 @@ fun ClientDashboard(navController: NavController, authViewModel: AuthViewModel, 
             
             if (showDialog) {
                 PostCaseDialog(
+                    clientId = currentUser?.id ?: 0,
                     onDismiss = { showDialog = false },
                     onPost = { case ->
-                        caseViewModel.postCase(case.copy(clientId = currentUser?.id ?: 0))
+                        caseViewModel.postCase(case)
                         showDialog = false
                     }
                 )
@@ -289,11 +290,12 @@ fun DirectLeadItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PostCaseDialog(onDismiss: () -> Unit, onPost: (CaseEntity) -> Unit) {
+fun PostCaseDialog(clientId: Int, onDismiss: () -> Unit, onPost: (CaseEntity) -> Unit) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Criminal") }
     var budget by remember { mutableStateOf("") }
+    var budgetError by remember { mutableStateOf(false) }
     var studentEligible by remember { mutableStateOf(false) }
     var isPublic by remember { mutableStateOf(true) }
     val categories = listOf("Criminal", "Corporate", "Family", "Property", "Civil")
@@ -356,8 +358,13 @@ fun PostCaseDialog(onDismiss: () -> Unit, onPost: (CaseEntity) -> Unit) {
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
                     value = budget, 
-                    onValueChange = { budget = it }, 
+                    onValueChange = { 
+                        budget = it
+                        budgetError = it.isNotEmpty() && it.toDoubleOrNull() == null
+                    }, 
                     label = { Text("Budget Allocation ($)") }, 
+                    isError = budgetError,
+                    supportingText = { if (budgetError) Text("Please enter a valid amount") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedTextColor = Color.White,
@@ -380,15 +387,20 @@ fun PostCaseDialog(onDismiss: () -> Unit, onPost: (CaseEntity) -> Unit) {
             GradientButton(
                 text = "Broadcast Case",
                 onClick = {
-                    onPost(CaseEntity(
-                        clientId = 0,
-                        title = title,
-                        description = description,
-                        category = category,
-                        budget = budget.toDoubleOrNull() ?: 0.0,
-                        studentEligible = studentEligible,
-                        isPublic = isPublic
-                    ))
+                    val budgetValue = budget.toDoubleOrNull()
+                    if (budgetValue != null && title.isNotBlank()) {
+                        onPost(CaseEntity(
+                            clientId = clientId,
+                            title = title,
+                            description = description,
+                            category = category,
+                            budget = budgetValue,
+                            studentEligible = studentEligible,
+                            isPublic = isPublic
+                        ))
+                    } else {
+                        budgetError = budgetValue == null
+                    }
                 },
                 modifier = Modifier.fillMaxWidth()
             )

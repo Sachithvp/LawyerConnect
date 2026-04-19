@@ -1,7 +1,6 @@
 package com.example.lawconnect_v0.data
 
 import android.content.Context
-import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -44,8 +43,12 @@ abstract class LegalDatabase : RoomDatabase() {
                         INSTANCE?.let { database ->
                             CoroutineScope(Dispatchers.IO).launch {
                                 val userDao = database.userDao()
+                                val caseDao = database.caseDao()
+                                val leadDao = database.leadDao()
+                                
                                 val admin = userDao.getUserByEmail("admin@legal.com")
                                 if (admin == null) {
+                                    // --- USERS ---
                                     // Admin account
                                     userDao.insertUser(UserEntity(fullName = "Admin User", email = "admin@legal.com", password = "password", role = "ADMIN", isVerified = true, phone = "1234567890"))
                                     
@@ -62,6 +65,28 @@ abstract class LegalDatabase : RoomDatabase() {
                                     // 2 Verified Law Student accounts
                                     userDao.insertUser(UserEntity(fullName = "Rachel Zane", email = "student1@legal.com", password = "password", role = "STUDENT", isVerified = true, phone = "7777777777", college = "Harvard Law", studentId = "S123", yearOfStudy = 3))
                                     userDao.insertUser(UserEntity(fullName = "Donna Paulsen", email = "student2@legal.com", password = "password", role = "STUDENT", isVerified = true, phone = "8888888888", college = "Columbia Law", studentId = "S456", yearOfStudy = 2))
+
+                                    // --- CASES ---
+                                    // Get IDs from generated users (Note: these IDs might shift if not starting fresh, but okay for seeding)
+                                    val client1 = userDao.getUserByEmail("client1@legal.com")
+                                    val client2 = userDao.getUserByEmail("client2@legal.com")
+                                    
+                                    if (client1 != null && client2 != null) {
+                                        caseDao.createCase(CaseEntity(clientId = client1.id, title = "Traffic Violation Dispute", description = "Received a speeding ticket in a construction zone. Looking for legal advice to contest it.", category = "Criminal", budget = 500.0, studentEligible = true))
+                                        caseDao.createCase(CaseEntity(clientId = client1.id, title = "Lease Agreement Review", description = "Need a lawyer to review a commercial lease agreement for my new startup.", category = "Corporate", budget = 1200.0, studentEligible = false))
+                                        caseDao.createCase(CaseEntity(clientId = client2.id, title = "Divorce Settlement", description = "Seeking legal representation for an amicable divorce and child custody arrangement.", category = "Family", budget = 3500.0, studentEligible = false))
+                                        caseDao.createCase(CaseEntity(clientId = client2.id, title = "Property Dispute", description = "Boundary dispute with a neighbor regarding a shared fence and driveway.", category = "Property", budget = 2000.0, studentEligible = true))
+                                    }
+
+                                    // --- LEADS ---
+                                    val lawyer1 = userDao.getUserByEmail("lawyer1@legal.com")
+                                    val student1 = userDao.getUserByEmail("student1@legal.com")
+                                    val trafficCase = caseDao.getCaseById(1) // Assuming sequential IDs for seed
+                                    
+                                    if (lawyer1 != null && student1 != null && trafficCase != null) {
+                                        leadDao.applyForCase(LeadEntity(caseId = trafficCase.id, applicantId = lawyer1.id, status = "PENDING"))
+                                        leadDao.applyForCase(LeadEntity(caseId = trafficCase.id, applicantId = student1.id, status = "REVEALED", clientConfirmed = false))
+                                    }
                                 }
                             }
                         }
